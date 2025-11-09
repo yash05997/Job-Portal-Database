@@ -1,0 +1,89 @@
+---
+title: Job Portal ERD
+---
+classDiagram
+  class companies {
+    id PK
+    name
+    website
+    location
+    created_at
+  }
+  class recruiters {
+    id PK
+    company_id FK -> companies.id
+    full_name
+    email (unique)
+    phone
+    created_at
+  }
+  class candidates {
+    id PK
+    full_name
+    email (unique)
+    phone
+    location
+    headline
+    summary
+    years_exp
+    created_at
+  }
+  class skills {
+    id PK
+    name (unique)
+  }
+  class candidate_skills {
+    candidate_id FK -> candidates.id
+    skill_id FK -> skills.id
+    proficiency (CHECK)
+    PK (candidate_id, skill_id)
+  }
+  class job_listings {
+    id PK
+    company_id FK -> companies.id
+    recruiter_id FK -> recruiters.id (SET NULL)
+    title
+    location
+    employment_type (CHECK)
+    min_salary
+    max_salary
+    currency
+    description
+    required_exp
+    created_at
+    status (CHECK)
+  }
+  class job_skills {
+    job_id FK -> job_listings.id
+    skill_id FK -> skills.id
+    PK (job_id, skill_id)
+  }
+  class applications {
+    id PK
+    candidate_id FK -> candidates.id
+    job_id FK -> job_listings.id
+    status (CHECK)
+    cover_letter
+    applied_at
+    UNIQUE (candidate_id, job_id)
+  }
+  class interviews {
+    id PK
+    application_id FK -> applications.id
+    interviewer
+    mode (CHECK)
+    start_time
+    end_time
+    location
+    status (CHECK)
+    notes
+  }
+
+  companies "1" --> "many" recruiters : company_id
+  companies "1" --> "many" job_listings : company_id
+  recruiters "1" --> "many" job_listings : recruiter_id
+  candidates "1" --> "many" applications : id=candidate_id
+  job_listings "1" --> "many" applications : id=job_id
+  applications "1" --> "many" interviews : id=application_id
+  candidates "many" --> "many" skills : candidate_skills
+  job_listings "many" --> "many" skills : job_skills
